@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register – Sri Saibaba Temple Devotee Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #E8622A; --saffron-light: #F5A623;
+    --gold: #C9942A; --gold-light: #F0C040; --gold-pale: #FFF4D6;
+    --maroon: #6B1A1A; --maroon-deep: #3D0C0C;
+    --cream: #FDF6E3; --cream-dark: #F5E8C4;
+    --text-dark: #2A1400; --text-mid: #5C3317; --text-light: #8B5E3C;
+    --white: #FFFEF8;
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background: var(--maroon-deep);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 80% 20%, rgba(232,98,42,0.16) 0%, transparent 50%),
+      radial-gradient(ellipse at 20% 80%, rgba(201,148,42,0.10) 0%, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+
+  body::after {
+    content: 'ॐ';
+    position: fixed;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 500px;
+    color: rgba(240,192,64,0.025);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    pointer-events: none; z-index: 0; line-height: 1;
+  }
+
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    background: rgba(61,12,12,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid var(--gold);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+
+  .nav-brand { display:flex; align-items:center; gap:12px; text-decoration:none; }
+  .nav-om { font-family:'Cinzel Decorative',serif; font-size:26px; color:var(--gold-light); text-shadow:0 0 20px rgba(240,192,64,0.5); }
+  .nav-title { font-family:'Cinzel',serif; font-size:14px; font-weight:600; color:var(--cream); letter-spacing:0.08em; line-height:1.3; }
+  .nav-title span { display:block; font-size:9px; font-weight:400; color:var(--gold-light); letter-spacing:0.2em; text-transform:uppercase; }
+  .nav-back { font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--cream-dark); text-decoration:none; padding:8px 16px; border:1px solid rgba(201,148,42,0.3); border-radius:3px; transition:all 0.2s; }
+  .nav-back:hover { color:var(--gold-light); border-color:var(--gold-light); background:rgba(240,192,64,0.08); }
+
+  main {
+    flex:1; display:flex; align-items:flex-start; justify-content:center;
+    padding: 90px 1.5rem 4rem;
+    position: relative; z-index:1;
+  }
+
+  .auth-container { width:100%; max-width:520px; animation: fadeUp 0.8s ease both; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(24px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .auth-ornament { text-align:center; margin-bottom:2rem; }
+  .auth-ornament-line { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; }
+  .orn-line { flex:1; height:1px; background:linear-gradient(to right, transparent, rgba(201,148,42,0.5), transparent); }
+  .orn-icon { font-family:'Cinzel Decorative',serif; font-size:22px; color:var(--gold); }
+
+  .auth-label { font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold-light); margin-bottom:0.5rem; }
+  .auth-title { font-family:'Cinzel Decorative',serif; font-size:clamp(22px,4vw,30px); font-weight:700; color:var(--white); line-height:1.2; text-shadow:0 2px 20px rgba(0,0,0,0.5); margin-bottom:0.5rem; }
+  .auth-subtitle { font-size:15px; font-style:italic; color:rgba(245,232,196,0.65); line-height:1.6; }
+
+  /* Progress Steps */
+  .steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 2rem;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-circle {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid rgba(201,148,42,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif; font-size: 12px; font-weight: 600;
+    color: rgba(245,232,196,0.35);
+    transition: all 0.3s;
+  }
+
+  .step.active .step-circle { border-color: var(--gold); color: var(--gold-light); background: rgba(240,192,64,0.1); }
+  .step.done .step-circle { border-color: var(--saffron); background: var(--saffron); color: var(--white); }
+
+  .step-label { font-family:'Cinzel',serif; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; color:rgba(245,232,196,0.35); }
+  .step.active .step-label { color: var(--gold-light); }
+  .step.done .step-label { color: var(--saffron-light); }
+
+  .step-line { flex:1; height:1px; background:rgba(201,148,42,0.2); margin: 0 8px; margin-bottom: 22px; min-width: 40px; }
+  .step-line.done { background: var(--saffron); }
+
+  /* Card */
+  .auth-card {
+    background: rgba(253,246,227,0.04);
+    border: 1px solid rgba(201,148,42,0.25);
+    border-radius: 6px;
+    padding: 2.5rem 2rem;
+    backdrop-filter: blur(8px);
+    position: relative; overflow: hidden;
+  }
+
+  .auth-card::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--saffron), var(--gold), var(--saffron));
+  }
+
+  /* Step panels */
+  .step-panel { display:none; }
+  .step-panel.active { display:block; animation: fadeUp 0.4s ease both; }
+
+  .step-heading {
+    font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.2em;
+    text-transform:uppercase; color:var(--gold-light); margin-bottom:1.5rem;
+    padding-bottom:0.75rem; border-bottom:1px solid rgba(201,148,42,0.2);
+  }
+
+  .form-group { margin-bottom:1.25rem; }
+  .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+  .form-label { display:block; font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold-light); margin-bottom:6px; }
+
+  .form-input, .form-select {
+    width:100%; font-family:'Crimson Pro',Georgia,serif; font-size:16px;
+    background:rgba(255,255,255,0.06); border:1px solid rgba(201,148,42,0.3);
+    color:var(--white); padding:11px 14px; border-radius:3px; outline:none;
+    transition:border-color 0.2s, background 0.2s;
+  }
+
+  .form-input::placeholder { color:rgba(245,232,196,0.3); }
+  .form-input:focus, .form-select:focus { border-color:var(--gold); background:rgba(255,255,255,0.09); }
+
+  .form-select option { background:var(--maroon-deep); color:var(--cream); }
+
+  .form-hint { font-size:12px; color:rgba(245,232,196,0.35); margin-top:4px; font-style:italic; }
+
+  /* Password strength */
+  .pwd-strength { margin-top:6px; }
+  .pwd-bar { height:3px; background:rgba(255,255,255,0.1); border-radius:2px; overflow:hidden; }
+  .pwd-fill { height:100%; width:0%; border-radius:2px; transition:width 0.3s, background 0.3s; }
+  .pwd-text { font-size:11px; margin-top:4px; color:rgba(245,232,196,0.4); }
+
+  /* OTP */
+  .otp-row { display:flex; gap:10px; justify-content:center; margin:1rem 0; }
+  .otp-digit {
+    width:50px; height:56px; text-align:center;
+    font-family:'Cinzel Decorative',serif; font-size:22px;
+    background:rgba(255,255,255,0.06); border:1px solid rgba(201,148,42,0.3);
+    color:var(--gold-light); border-radius:4px; outline:none;
+    transition:border-color 0.2s;
+  }
+  .otp-digit:focus { border-color:var(--gold); background:rgba(255,255,255,0.1); }
+  .otp-note { text-align:center; font-size:14px; font-style:italic; color:rgba(245,232,196,0.5); margin-bottom:1rem; }
+  .otp-resend { text-align:center; margin-top:0.75rem; }
+  .otp-resend a { font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--saffron-light); text-decoration:none; }
+
+  /* Review panel */
+  .review-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(201,148,42,0.1); }
+  .review-key { font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:rgba(245,232,196,0.45); }
+  .review-val { font-size:15px; color:var(--cream-dark); text-align:right; }
+
+  /* Terms */
+  .terms-box {
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(201,148,42,0.15);
+    border-radius:3px;
+    padding:1rem;
+    font-size:13px;
+    color:rgba(245,232,196,0.55);
+    line-height:1.65;
+    max-height:100px;
+    overflow-y:auto;
+    margin-bottom:1rem;
+  }
+
+  .checkbox-label { display:flex; align-items:flex-start; gap:10px; font-size:14px; color:rgba(245,232,196,0.65); cursor:pointer; margin-bottom:1.25rem; line-height:1.5; }
+  .checkbox-label input[type="checkbox"] { accent-color:var(--gold); width:15px; height:15px; cursor:pointer; flex-shrink:0; margin-top:3px; }
+  .checkbox-label a { color:var(--gold-light); }
+
+  /* Buttons */
+  .btn-row { display:flex; gap:1rem; margin-top:1.5rem; }
+
+  .btn-primary {
+    flex:1; font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.2em;
+    text-transform:uppercase; font-weight:600;
+    background:linear-gradient(135deg, var(--saffron) 0%, var(--gold) 100%);
+    color:var(--white); border:none; padding:14px 20px; border-radius:3px;
+    cursor:pointer; transition:transform 0.2s, box-shadow 0.2s;
+    box-shadow:0 4px 20px rgba(232,98,42,0.35);
+  }
+
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(232,98,42,0.5); }
+
+  .btn-secondary {
+    font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--cream-dark);
+    background:transparent; border:1px solid rgba(201,148,42,0.3);
+    padding:14px 20px; border-radius:3px; cursor:pointer; transition:all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color:var(--gold-light); color:var(--gold-light); }
+
+  .auth-footer-text { text-align:center; font-size:15px; color:rgba(245,232,196,0.55); margin-top:1.5rem; }
+  .auth-footer-text a { color:var(--gold-light); text-decoration:none; font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; margin-left:6px; }
+  .auth-footer-text a:hover { color:var(--saffron-light); }
+
+  /* Error */
+  .error-msg { background:rgba(232,98,42,0.1); border:1px solid rgba(232,98,42,0.3); border-left:3px solid var(--saffron); border-radius:3px; padding:10px 14px; font-size:14px; color:#FFB085; margin-bottom:1.25rem; display:none; }
+  .error-msg.show { display:block; }
+
+  /* Success screen */
+  .success-screen { display:none; text-align:center; padding:2rem 0; }
+  .success-screen.show { display:block; animation:fadeUp 0.6s ease both; }
+  .success-om { font-family:'Cinzel Decorative',serif; font-size:64px; color:var(--gold-light); text-shadow:0 0 40px rgba(240,192,64,0.5); margin-bottom:1rem; }
+  .success-title { font-family:'Cinzel Decorative',serif; font-size:22px; color:var(--white); margin-bottom:0.75rem; }
+  .success-body { font-size:16px; font-style:italic; color:rgba(245,232,196,0.65); line-height:1.7; margin-bottom:2rem; }
+
+  .auth-quote { text-align:center; margin-top:2rem; font-size:14px; font-style:italic; color:rgba(240,192,64,0.4); font-family:'Cinzel',serif; letter-spacing:0.08em; }
+
+  footer { position:relative; z-index:1; text-align:center; padding:1.5rem 2rem; border-top:1px solid rgba(201,148,42,0.15); font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.12em; color:rgba(240,192,64,0.35); }
+  footer a { color:rgba(240,192,64,0.5); text-decoration:none; }
+
+  @media (max-width:480px) {
+    .auth-card { padding:2rem 1.25rem; }
+    .form-row-2 { grid-template-columns:1fr; }
+  }
+</style>
+
+<!-- Firebase SDK (compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="index.html">
+    <span class="nav-om">ॐ</span>
+    <span class="nav-title">Sri Saibaba Temple<span>Divine Abode of Peace</span></span>
+  </a>
+  <a class="nav-back" href="login.html">← Back to Login</a>
+</nav>
+
+<main>
+  <div class="auth-container">
+
+    <div class="auth-ornament">
+      <div class="auth-ornament-line">
+        <div class="orn-line"></div>
+        <div class="orn-icon">ॐ</div>
+        <div class="orn-line"></div>
+      </div>
+      <div class="auth-label">Devotee Registration</div>
+      <h1 class="auth-title">Join Our Sai Family</h1>
+      <p class="auth-subtitle">Create your account to book poojas, sevas &amp; more</p>
+    </div>
+
+    <!-- Steps indicator -->
+    <div class="steps" id="stepsBar">
+      <div class="step active" id="step-ind-1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Details</div>
+      </div>
+      <div class="step-line" id="line-1"></div>
+      <div class="step" id="step-ind-2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Review</div>
+      </div>
+    </div>
+
+    <div class="auth-card">
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <!-- STEP 1: Personal Details -->
+      <div class="step-panel active" id="panel-1">
+        <div class="step-heading">Step 1 — Personal Information</div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input class="form-input" type="text" id="firstName" placeholder="Ramesh">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input class="form-input" type="text" id="lastName" placeholder="Kumar">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Mobile Number <span style="color:var(--saffron);font-size:11px;">(required)</span></label>
+          <input class="form-input" type="tel" id="phone" placeholder="+91 XXXXX XXXXX">
+          <div class="form-hint">Your mobile number for booking confirmations &amp; contact</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address <span style="color:var(--saffron);font-size:11px;">(required)</span></label>
+          <input class="form-input" type="email" id="email" placeholder="your@email.com">
+          <div class="form-hint">Used for login and booking confirmations</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">City / Town</label>
+          <input class="form-input" type="text" id="city" placeholder="Mysuru, Bengaluru, etc.">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="pwd1" placeholder="Minimum 8 characters" oninput="checkPwd()">
+          <div class="pwd-strength">
+            <div class="pwd-bar"><div class="pwd-fill" id="pwdFill"></div></div>
+            <div class="pwd-text" id="pwdText">Enter a password</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input class="form-input" type="password" id="pwd2" placeholder="Re-enter password">
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="goToReview()">Continue to Review →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Review & Submit -->
+      <div class="step-panel" id="panel-2">
+        <div class="step-heading">Step 2 — Review &amp; Complete Registration</div>
+
+        <div id="reviewData"></div>
+
+        <div class="terms-box">
+          By registering, you agree to the Sri Saibaba Temple's terms of service. Your personal data will be used to manage your bookings, donations, and seva registrations. We respect your privacy and will never share your data with third parties. All transactions are secure and governed by our data protection policy.
+        </div>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="agreeTerms">
+          I agree to the <a href="#">Terms &amp; Conditions</a> and <a href="#">Privacy Policy</a>
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="agreeWhatsapp" checked>
+          Send me booking confirmations &amp; festival updates on WhatsApp
+        </label>
+
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="goStep(1)">← Back</button>
+          <button class="btn-primary" id="submitBtn" onclick="submitRegistration()">Complete Registration ✦</button>
+        </div>
+      </div>
+
+      <!-- Success -->
+      <div class="success-screen" id="successScreen">
+        <div class="success-om">ॐ</div>
+        <div class="success-title">Welcome to Our Sai Family!</div>
+        <p class="success-body">Your registration is complete. May Sai Baba's blessings guide you always.<br>You can now book poojas, sevas &amp; track your donations.</p>
+        <button class="btn-primary" onclick="window.location.href='devotee-dashboard.html'">Go to My Dashboard ✦</button>
+      </div>
+
+      <div class="auth-footer-text" id="loginLink">
+        Already have an account? <a href="login.html">Sign In</a>
+      </div>
+
+    </div><!-- /card -->
+
+    <div class="auth-quote">ॐ साईं राम &nbsp;•&nbsp; "Shraddha Aur Saburi"</div>
+  </div>
+</main>
+
+<footer>
+  © 2025 Sri Saibaba Temple &nbsp;•&nbsp; <a href="index.html">Home</a> &nbsp;•&nbsp; <a href="#">Contact</a>
+</footer>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  let currentStep = 1;
+
+  function showError(msg) {
+    const e = document.getElementById('errorMsg');
+    e.textContent = msg;
+    e.classList.add('show');
+  }
+
+  function clearError() {
+    document.getElementById('errorMsg').classList.remove('show');
+  }
+
+  function checkPwd() {
+    const val = document.getElementById('pwd1').value;
+    const fill = document.getElementById('pwdFill');
+    const text = document.getElementById('pwdText');
+    const pcts = [0, 25, 50, 75, 100];
+    const colors = ['#555','#e8622a','#f5a623','#c9942a','#4caf50'];
+    const labels = ['','Weak','Fair','Good','Strong'];
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    fill.style.width = pcts[score] + '%';
+    fill.style.background = colors[score];
+    text.textContent = labels[score] || 'Enter a password';
+    text.style.color = colors[score];
+  }
+
+  function goStep(n) {
+    document.getElementById('panel-' + currentStep).classList.remove('active');
+    document.getElementById('step-ind-' + currentStep).classList.remove('active');
+    if (n > currentStep) document.getElementById('step-ind-' + currentStep).classList.add('done');
+    if (n < currentStep) document.getElementById('step-ind-' + currentStep).classList.remove('done');
+    currentStep = n;
+    document.getElementById('panel-' + n).classList.add('active');
+    document.getElementById('step-ind-' + n).classList.add('active');
+    document.getElementById('step-ind-' + n).classList.remove('done');
+    const line1 = document.getElementById('line-1');
+    if (line1) line1.classList.toggle('done', n > 1);
+    clearError();
+  }
+
+  function goToReview() {
+    const fn = document.getElementById('firstName').value.trim();
+    const ln = document.getElementById('lastName').value.trim();
+    const ph = document.getElementById('phone').value.trim();
+    const em = document.getElementById('email').value.trim();
+    const p1 = document.getElementById('pwd1').value;
+    const p2 = document.getElementById('pwd2').value;
+
+    if (!fn || !ln)              { showError('Please enter your first and last name.'); return; }
+    if (!ph)                     { showError('Please enter your mobile number.'); return; }
+    if (!/^[\d\s\+\-]{7,15}$/.test(ph)) { showError('Please enter a valid mobile number.'); return; }
+    if (!em || !em.includes('@')) { showError('Please enter a valid email address.'); return; }
+    if (p1.length < 6)           { showError('Password must be at least 6 characters.'); return; }
+    if (p1 !== p2)               { showError('Passwords do not match.'); return; }
+
+    buildReview();
+    goStep(2);
+  }
+
+  function buildReview() {
+    const data = [
+      ['Full Name',      document.getElementById('firstName').value.trim() + ' ' + document.getElementById('lastName').value.trim()],
+      ['Mobile Number',  document.getElementById('phone').value.trim()],
+      ['Email Address',  document.getElementById('email').value.trim()],
+      ['City / Town',    document.getElementById('city').value.trim() || '—'],
+    ];
+    document.getElementById('reviewData').innerHTML = data.map(([k,v]) =>
+      `<div class="review-row"><span class="review-key">${k}</span><span class="review-val">${v}</span></div>`
+    ).join('');
+  }
+
+  async function submitRegistration() {
+    if (!document.getElementById('agreeTerms').checked) {
+      showError('Please agree to the Terms & Conditions to continue.');
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Creating account…';
+    btn.disabled = true;
+
+    const userData = {
+      firstName : document.getElementById('firstName').value.trim(),
+      lastName  : document.getElementById('lastName').value.trim(),
+      phone     : document.getElementById('phone').value.trim(),
+      email     : document.getElementById('email').value.trim(),
+      city      : document.getElementById('city').value.trim(),
+      password  : document.getElementById('pwd1').value,
+      role      : 'devotee'
+    };
+
+    const result = await Auth.signup(userData);
+
+    btn.textContent = 'Complete Registration ✦';
+    btn.disabled = false;
+
+    if (!result.success) {
+      showError(result.message);
+      return;
+    }
+
+    document.getElementById('panel-2').classList.remove('active');
+    document.getElementById('stepsBar').style.display = 'none';
+    document.getElementById('loginLink').style.display = 'none';
+    document.getElementById('successScreen').classList.add('show');
+  }
+</script>
+</body>
+</html>

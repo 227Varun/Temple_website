@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard – Sri Saibaba Temple</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron:#E8622A; --saffron-light:#F5A623;
+    --gold:#C9942A; --gold-light:#F0C040; --gold-pale:#FFF4D6;
+    --maroon:#6B1A1A; --maroon-deep:#3D0C0C;
+    --cream:#FDF6E3; --cream-dark:#F5E8C4;
+    --text-dark:#2A1400; --text-mid:#5C3317; --text-light:#8B5E3C;
+    --white:#FFFEF8;
+    --sidebar-w: 260px;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Crimson Pro',Georgia,serif;background:#1a0606;color:var(--cream);min-height:100vh;display:flex;overflow-x:hidden;}
+
+  /* ── SIDEBAR ── */
+  .sidebar{
+    width:var(--sidebar-w);
+    background:rgba(61,12,12,0.98);
+    border-right:1px solid rgba(201,148,42,0.2);
+    display:flex;
+    flex-direction:column;
+    position:fixed;
+    top:0;bottom:0;left:0;
+    z-index:200;
+    overflow-y:auto;
+    transition:transform 0.3s;
+  }
+
+  .sidebar-brand{
+    padding:1.5rem 1.25rem;
+    border-bottom:1px solid rgba(201,148,42,0.2);
+    display:flex;align-items:center;gap:12px;
+    text-decoration:none;
+  }
+
+  .sidebar-om{font-family:'Cinzel Decorative',serif;font-size:28px;color:var(--gold-light);text-shadow:0 0 20px rgba(240,192,64,0.4);}
+  .sidebar-title{font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--cream);letter-spacing:0.06em;line-height:1.35;}
+  .sidebar-title span{display:block;font-size:9px;font-weight:400;color:var(--gold-light);letter-spacing:0.18em;text-transform:uppercase;}
+
+  .sidebar-admin-badge{
+    margin:1rem 1.25rem;
+    background:linear-gradient(135deg,var(--maroon),var(--maroon-deep));
+    border:1px solid rgba(201,148,42,0.25);
+    border-radius:4px;
+    padding:0.75rem 1rem;
+    display:flex;align-items:center;gap:10px;
+  }
+
+  .admin-avatar{width:36px;height:36px;background:linear-gradient(135deg,var(--saffron),var(--gold));border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cinzel Decorative',serif;font-size:14px;color:var(--white);flex-shrink:0;}
+  .admin-info{line-height:1.3;}
+  .admin-name{font-family:'Cinzel',serif;font-size:12px;color:var(--cream);font-weight:600;}
+  .admin-role{font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold-light);}
+
+  .nav-section-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:rgba(240,192,64,0.35);padding:1rem 1.25rem 0.4rem;}
+
+  .sidebar-nav{list-style:none;padding:0 0.75rem;}
+
+  .sidebar-nav a{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.08em;
+    text-transform:uppercase;color:rgba(245,232,196,0.55);
+    text-decoration:none;padding:10px 12px;border-radius:4px;
+    transition:all 0.2s;margin-bottom:2px;
+  }
+
+  .sidebar-nav a:hover{color:var(--gold-light);background:rgba(240,192,64,0.08);}
+  .sidebar-nav a.active{color:var(--gold-light);background:rgba(240,192,64,0.12);border-left:3px solid var(--gold);}
+  .sidebar-nav .nav-icon{font-size:16px;width:20px;text-align:center;}
+
+  .sidebar-nav .badge{
+    margin-left:auto;
+    background:var(--saffron);color:var(--white);
+    font-size:10px;padding:2px 7px;border-radius:10px;
+    font-family:'Cinzel',serif;
+  }
+
+  .sidebar-bottom{margin-top:auto;padding:1rem 0.75rem 1.5rem;}
+  .btn-logout{
+    display:flex;align-items:center;gap:10px;width:100%;
+    font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;
+    color:rgba(245,232,196,0.4);background:transparent;
+    border:1px solid rgba(201,148,42,0.15);border-radius:4px;
+    padding:10px 14px;cursor:pointer;transition:all 0.2s;text-decoration:none;
+  }
+  .btn-logout:hover{color:var(--saffron);border-color:rgba(232,98,42,0.4);}
+
+  /* ── MAIN CONTENT ── */
+  .main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;}
+
+  /* Top bar */
+  .topbar{
+    background:rgba(61,12,12,0.8);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(201,148,42,0.2);
+    padding:0 2rem;
+    height:60px;
+    display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:100;
+  }
+
+  .topbar-title{font-family:'Cinzel',serif;font-size:13px;letter-spacing:0.15em;text-transform:uppercase;color:var(--cream);}
+  .topbar-right{display:flex;align-items:center;gap:1rem;}
+
+  .topbar-date{font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.12em;color:rgba(245,232,196,0.45);}
+
+  .notif-btn{
+    width:34px;height:34px;border-radius:50%;
+    background:rgba(255,255,255,0.05);border:1px solid rgba(201,148,42,0.2);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:16px;position:relative;transition:background 0.2s;
+  }
+  .notif-btn:hover{background:rgba(255,255,255,0.1);}
+  .notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--saffron);border-radius:50%;}
+
+  /* Content area */
+  .content{padding:2rem;flex:1;}
+
+  /* Page sections */
+  .page{display:none;}
+  .page.active{display:block;animation:fadeUp 0.4s ease both;}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+  .page-title{
+    font-family:'Cinzel Decorative',serif;font-size:22px;color:var(--gold-light);
+    margin-bottom:0.4rem;
+  }
+  .page-subtitle{font-size:15px;font-style:italic;color:rgba(245,232,196,0.5);margin-bottom:2rem;}
+
+  /* ── STATS GRID ── */
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-bottom:2.5rem;}
+
+  .stat-card{
+    background:rgba(253,246,227,0.04);
+    border:1px solid rgba(201,148,42,0.2);
+    border-radius:5px;padding:1.5rem;
+    position:relative;overflow:hidden;
+    transition:border-color 0.2s;
+  }
+
+  .stat-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  }
+  .stat-card.saffron::before{background:linear-gradient(90deg,var(--saffron),var(--saffron-light));}
+  .stat-card.gold::before{background:linear-gradient(90deg,var(--gold),var(--gold-light));}
+  .stat-card.maroon::before{background:linear-gradient(90deg,var(--maroon),#c44020);}
+  .stat-card.green::before{background:linear-gradient(90deg,#2e7d32,#66bb6a);}
+
+  .stat-card:hover{border-color:rgba(201,148,42,0.4);}
+
+  .stat-icon{font-size:28px;margin-bottom:0.75rem;}
+  .stat-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(245,232,196,0.45);margin-bottom:0.4rem;}
+  .stat-num{font-family:'Cinzel Decorative',serif;font-size:32px;font-weight:700;color:var(--gold-light);line-height:1;}
+  .stat-change{font-size:13px;color:rgba(245,232,196,0.4);margin-top:4px;}
+  .stat-change.up{color:#66bb6a;}
+  .stat-change.down{color:#ef5350;}
+
+  /* ── TWO COLUMNS ── */
+  .two-col{display:grid;grid-template-columns:1.5fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+  @media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+
+  /* ── CARD ── */
+  .panel{background:rgba(253,246,227,0.04);border:1px solid rgba(201,148,42,0.2);border-radius:5px;padding:1.5rem;}
+  .panel-title{font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold-light);margin-bottom:1.25rem;padding-bottom:0.75rem;border-bottom:1px solid rgba(201,148,42,0.15);}
+
+  /* TABLE */
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;}
+  th{font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(245,232,196,0.4);padding:8px 12px;text-align:left;border-bottom:1px solid rgba(201,148,42,0.15);}
+  td{font-size:14px;color:rgba(245,232,196,0.75);padding:10px 12px;border-bottom:1px solid rgba(201,148,42,0.08);}
+  tr:hover td{background:rgba(255,255,255,0.03);}
+
+  .badge-status{
+    display:inline-block;font-family:'Cinzel',serif;font-size:9px;
+    letter-spacing:0.12em;text-transform:uppercase;
+    padding:3px 10px;border-radius:10px;
+  }
+  .badge-status.pending{background:rgba(245,165,35,0.15);color:var(--saffron-light);border:1px solid rgba(245,165,35,0.3);}
+  .badge-status.confirmed{background:rgba(76,175,80,0.15);color:#81c784;border:1px solid rgba(76,175,80,0.3);}
+  .badge-status.cancelled{background:rgba(239,83,80,0.15);color:#ef9a9a;border:1px solid rgba(239,83,80,0.3);}
+  .badge-status.completed{background:rgba(201,148,42,0.15);color:var(--gold-light);border:1px solid rgba(201,148,42,0.3);}
+
+  /* Action buttons */
+  .btn-xs{
+    font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;
+    padding:5px 10px;border-radius:3px;cursor:pointer;border:1px solid;transition:all 0.2s;
+  }
+  .btn-xs.approve{color:#81c784;border-color:rgba(76,175,80,0.3);}
+  .btn-xs.approve:hover{background:rgba(76,175,80,0.15);}
+  .btn-xs.reject{color:#ef9a9a;border-color:rgba(239,83,80,0.3);}
+  .btn-xs.reject:hover{background:rgba(239,83,80,0.15);}
+  .btn-xs.view{color:var(--gold-light);border-color:rgba(201,148,42,0.3);}
+  .btn-xs.view:hover{background:rgba(201,148,42,0.1);}
+
+  /* Quick actions */
+  .quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
+  .qa-btn{
+    font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;
+    background:rgba(255,255,255,0.05);border:1px solid rgba(201,148,42,0.2);
+    color:rgba(245,232,196,0.65);padding:12px;border-radius:4px;cursor:pointer;
+    transition:all 0.2s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .qa-btn:hover{background:rgba(240,192,64,0.1);border-color:rgba(201,148,42,0.4);color:var(--gold-light);}
+  .qa-icon{font-size:22px;}
+
+  /* Mini chart bars */
+  .bar-chart{display:flex;align-items:flex-end;gap:6px;height:80px;padding-top:8px;}
+  .bar{flex:1;background:linear-gradient(to top,rgba(232,98,42,0.6),rgba(240,192,64,0.4));border-radius:2px 2px 0 0;min-height:4px;transition:opacity 0.2s;}
+  .bar:hover{opacity:0.8;}
+  .bar-labels{display:flex;gap:6px;margin-top:6px;}
+  .bar-label{flex:1;text-align:center;font-family:'Cinzel',serif;font-size:8px;letter-spacing:0.05em;color:rgba(245,232,196,0.3);}
+
+  /* Recent devotees */
+  .devotee-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(201,148,42,0.08);}
+  .devotee-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--maroon),var(--saffron));display:flex;align-items:center;justify-content:center;font-family:'Cinzel Decorative',serif;font-size:12px;color:var(--white);flex-shrink:0;}
+  .devotee-info{flex:1;line-height:1.3;}
+  .devotee-name{font-family:'Cinzel',serif;font-size:12px;color:var(--cream);}
+  .devotee-sub{font-size:12px;color:rgba(245,232,196,0.4);}
+  .devotee-date{font-family:'Cinzel',serif;font-size:10px;color:rgba(245,232,196,0.35);}
+
+  /* Announcement form */
+  .form-group{margin-bottom:1rem;}
+  .form-label{display:block;font-family:'Cinzel',serif;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold-light);margin-bottom:6px;}
+  .form-input,.form-select,.form-textarea{
+    width:100%;font-family:'Crimson Pro',Georgia,serif;font-size:15px;
+    background:rgba(255,255,255,0.05);border:1px solid rgba(201,148,42,0.25);
+    color:var(--white);padding:10px 12px;border-radius:3px;outline:none;
+    transition:border-color 0.2s,background 0.2s;resize:vertical;
+  }
+  .form-input::placeholder,.form-textarea::placeholder{color:rgba(245,232,196,0.25);}
+  .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--gold);background:rgba(255,255,255,0.08);}
+  .form-select option{background:var(--maroon-deep);}
+  .form-textarea{min-height:80px;}
+  .btn-primary-sm{
+    font-family:'Cinzel',serif;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;font-weight:600;
+    background:linear-gradient(135deg,var(--saffron),var(--gold));color:var(--white);border:none;
+    padding:11px 22px;border-radius:3px;cursor:pointer;transition:transform 0.2s,opacity 0.2s;
+  }
+  .btn-primary-sm:hover{transform:translateY(-1px);opacity:0.9;}
+
+  /* Donations list */
+  .donation-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(201,148,42,0.08);}
+  .donation-left{line-height:1.3;}
+  .donation-name{font-family:'Cinzel',serif;font-size:12px;color:var(--cream);}
+  .donation-type{font-size:12px;color:rgba(245,232,196,0.45);}
+  .donation-amount{font-family:'Cinzel Decorative',serif;font-size:18px;color:var(--gold-light);}
+
+  /* Responsive sidebar */
+  @media(max-width:768px){
+    .sidebar{transform:translateX(-100%);}
+    .sidebar.open{transform:translateX(0);}
+    .main{margin-left:0;}
+    .stats-grid{grid-template-columns:1fr 1fr;}
+  }
+</style>
+
+<!-- Firebase SDK (compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <a class="sidebar-brand" href="index.html">
+    <span class="sidebar-om">ॐ</span>
+    <span class="sidebar-title">Sri Saibaba Temple<span>Admin Panel</span></span>
+  </a>
+
+  <div class="sidebar-admin-badge">
+    <div class="admin-avatar">A</div>
+    <div class="admin-info">
+      <div class="admin-name">Temple Admin</div>
+      <div class="admin-role">Super Admin</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">Main</div>
+  <ul class="sidebar-nav">
+    <li><a href="#" class="active" onclick="showPage('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</a></li>
+    <li><a href="#" onclick="showPage('bookings',this)"><span class="nav-icon">📅</span> Bookings <span class="badge">8</span></a></li>
+    <li><a href="#" onclick="showPage('devotees',this)"><span class="nav-icon">🙏</span> Devotees</a></li>
+    <li><a href="#" onclick="showPage('donations',this)"><span class="nav-icon">💰</span> Donations</a></li>
+  </ul>
+
+  <div class="nav-section-label">Temple</div>
+  <ul class="sidebar-nav">
+    <li><a href="#" onclick="showPage('poojas',this)"><span class="nav-icon">🪔</span> Manage Poojas</a></li>
+    <li><a href="#" onclick="showPage('events',this)"><span class="nav-icon">🎉</span> Events</a></li>
+    <li><a href="#" onclick="showPage('announcements',this)"><span class="nav-icon">📢</span> Announcements</a></li>
+    <li><a href="#" onclick="showPage('gallery',this)"><span class="nav-icon">🖼️</span> Gallery</a></li>
+  </ul>
+
+  <div class="nav-section-label">System</div>
+  <ul class="sidebar-nav">
+    <li><a href="#" onclick="showPage('settings',this)"><span class="nav-icon">⚙️</span> Settings</a></li>
+    <li><a href="#" onclick="showPage('reports',this)"><span class="nav-icon">📈</span> Reports</a></li>
+  </ul>
+
+  <div class="sidebar-bottom">
+    <a href="login.html" class="btn-logout">🚪 &nbsp;Logout</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <div class="topbar-right">
+      <div class="topbar-date" id="topbarDate"></div>
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD PAGE ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title">Temple Overview</div>
+      <p class="page-subtitle">Good morning! Here's what's happening at the temple today.</p>
+
+      <div class="stats-grid">
+        <div class="stat-card saffron">
+          <div class="stat-icon">📅</div>
+          <div class="stat-label">Today's Bookings</div>
+          <div class="stat-num">24</div>
+          <div class="stat-change up">↑ 6 from yesterday</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="stat-icon">💰</div>
+          <div class="stat-label">This Month's Donations</div>
+          <div class="stat-num">₹1.8L</div>
+          <div class="stat-change up">↑ 12% from last month</div>
+        </div>
+        <div class="stat-card maroon">
+          <div class="stat-icon">🙏</div>
+          <div class="stat-label">Registered Devotees</div>
+          <div class="stat-num">3,241</div>
+          <div class="stat-change up">↑ 47 new this week</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-label">Pending Approvals</div>
+          <div class="stat-num">8</div>
+          <div class="stat-change down">↑ 3 since morning</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Recent bookings -->
+        <div class="panel">
+          <div class="panel-title">Recent Pooja Bookings</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Devotee</th>
+                  <th>Pooja</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Ramesh Kumar</td>
+                  <td>Abhishek Pooja</td>
+                  <td>24 May</td>
+                  <td><span class="badge-status pending">Pending</span></td>
+                  <td><button class="btn-xs approve">✓</button> <button class="btn-xs reject">✗</button></td>
+                </tr>
+                <tr>
+                  <td>Sita Devi</td>
+                  <td>Satyanarayan Katha</td>
+                  <td>25 May</td>
+                  <td><span class="badge-status confirmed">Confirmed</span></td>
+                  <td><button class="btn-xs view">View</button></td>
+                </tr>
+                <tr>
+                  <td>Mahesh Patil</td>
+                  <td>Sahasranama Archana</td>
+                  <td>26 May</td>
+                  <td><span class="badge-status pending">Pending</span></td>
+                  <td><button class="btn-xs approve">✓</button> <button class="btn-xs reject">✗</button></td>
+                </tr>
+                <tr>
+                  <td>Priya Sharma</td>
+                  <td>Kalyanotsava Seva</td>
+                  <td>26 May</td>
+                  <td><span class="badge-status confirmed">Confirmed</span></td>
+                  <td><button class="btn-xs view">View</button></td>
+                </tr>
+                <tr>
+                  <td>Venkat Rao</td>
+                  <td>Annaprashana</td>
+                  <td>28 May</td>
+                  <td><span class="badge-status pending">Pending</span></td>
+                  <td><button class="btn-xs approve">✓</button> <button class="btn-xs reject">✗</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div style="display:flex;flex-direction:column;gap:1.25rem;">
+          <!-- Quick actions -->
+          <div class="panel">
+            <div class="panel-title">Quick Actions</div>
+            <div class="quick-actions">
+              <button class="qa-btn"><span class="qa-icon">📢</span>Post Announcement</button>
+              <button class="qa-btn"><span class="qa-icon">🪔</span>Add Pooja Slot</button>
+              <button class="qa-btn"><span class="qa-icon">📑</span>Generate Report</button>
+              <button class="qa-btn"><span class="qa-icon">💌</span>Send Notification</button>
+            </div>
+          </div>
+
+          <!-- Donations chart -->
+          <div class="panel">
+            <div class="panel-title">Donations This Week</div>
+            <div class="bar-chart">
+              <div class="bar" style="height:45%" title="Mon: ₹18K"></div>
+              <div class="bar" style="height:62%" title="Tue: ₹24K"></div>
+              <div class="bar" style="height:38%" title="Wed: ₹15K"></div>
+              <div class="bar" style="height:80%" title="Thu: ₹31K"></div>
+              <div class="bar" style="height:55%" title="Fri: ₹21K"></div>
+              <div class="bar" style="height:95%" title="Sat: ₹37K"></div>
+              <div class="bar" style="height:70%;opacity:0.5;" title="Sun: Ongoing"></div>
+            </div>
+            <div class="bar-labels">
+              <div class="bar-label">M</div><div class="bar-label">T</div><div class="bar-label">W</div>
+              <div class="bar-label">T</div><div class="bar-label">F</div><div class="bar-label">S</div>
+              <div class="bar-label">S</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent devotees + donations -->
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-title">Newly Registered Devotees</div>
+          <div class="devotee-row"><div class="devotee-av">R</div><div class="devotee-info"><div class="devotee-name">Ramesh Kumar</div><div class="devotee-sub">Mysuru • +91 98765 43210</div></div><div class="devotee-date">Today</div></div>
+          <div class="devotee-row"><div class="devotee-av">S</div><div class="devotee-info"><div class="devotee-name">Sunita Bai</div><div class="devotee-sub">Bengaluru • +91 99887 65432</div></div><div class="devotee-date">Today</div></div>
+          <div class="devotee-row"><div class="devotee-av">M</div><div class="devotee-info"><div class="devotee-name">Mohan Rao</div><div class="devotee-sub">Hassan • +91 97654 32109</div></div><div class="devotee-date">Yesterday</div></div>
+          <div class="devotee-row"><div class="devotee-av">P</div><div class="devotee-info"><div class="devotee-name">Priyanka Nair</div><div class="devotee-sub">Mangaluru • +91 96543 21098</div></div><div class="devotee-date">23 May</div></div>
+          <div class="devotee-row"><div class="devotee-av">V</div><div class="devotee-info"><div class="devotee-name">Vijay Shetty</div><div class="devotee-sub">Udupi • +91 95432 10987</div></div><div class="devotee-date">22 May</div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Recent Donations</div>
+          <div class="donation-item"><div class="donation-left"><div class="donation-name">Rajan Pillai</div><div class="donation-type">Anna Daan Fund</div></div><div class="donation-amount">₹5,000</div></div>
+          <div class="donation-item"><div class="donation-left"><div class="donation-name">Meena Kumari</div><div class="donation-type">Temple Renovation</div></div><div class="donation-amount">₹21,000</div></div>
+          <div class="donation-item"><div class="donation-left"><div class="donation-name">Anil Desai</div><div class="donation-type">Navaratri Utsav</div></div><div class="donation-amount">₹10,000</div></div>
+          <div class="donation-item"><div class="donation-left"><div class="donation-name">Anonymous</div><div class="donation-type">General Fund</div></div><div class="donation-amount">₹1,001</div></div>
+          <div class="donation-item"><div class="donation-left"><div class="donation-name">Sudha Murthy</div><div class="donation-type">Education Trust</div></div><div class="donation-amount">₹51,000</div></div>
+        </div>
+      </div>
+    </div><!-- /dashboard page -->
+
+    <!-- ── BOOKINGS PAGE ── -->
+    <div class="page" id="page-bookings">
+      <div class="page-title">Pooja Bookings</div>
+      <p class="page-subtitle">Manage and approve all pooja & seva bookings</p>
+      <div class="panel">
+        <div class="panel-title">All Bookings</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Devotee</th><th>Phone</th><th>Pooja / Seva</th><th>Date & Time</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>B001</td><td>Ramesh Kumar</td><td>98765 43210</td><td>Abhishek Pooja</td><td>24 May, 6:00 AM</td><td>₹501</td><td><span class="badge-status pending">Pending</span></td><td><button class="btn-xs approve">Approve</button> <button class="btn-xs reject">Reject</button></td></tr>
+              <tr><td>B002</td><td>Sita Devi</td><td>99887 65432</td><td>Satyanarayan Katha</td><td>25 May, 10:00 AM</td><td>₹1,100</td><td><span class="badge-status confirmed">Confirmed</span></td><td><button class="btn-xs view">View</button></td></tr>
+              <tr><td>B003</td><td>Mahesh Patil</td><td>97654 32109</td><td>Sahasranama Archana</td><td>26 May, 7:30 AM</td><td>₹251</td><td><span class="badge-status pending">Pending</span></td><td><button class="btn-xs approve">Approve</button> <button class="btn-xs reject">Reject</button></td></tr>
+              <tr><td>B004</td><td>Priya Sharma</td><td>96543 21098</td><td>Kalyanotsava Seva</td><td>26 May, 11:00 AM</td><td>₹2,100</td><td><span class="badge-status confirmed">Confirmed</span></td><td><button class="btn-xs view">View</button></td></tr>
+              <tr><td>B005</td><td>Venkat Rao</td><td>95432 10987</td><td>Annaprashana Pooja</td><td>28 May, 9:00 AM</td><td>₹1,501</td><td><span class="badge-status pending">Pending</span></td><td><button class="btn-xs approve">Approve</button> <button class="btn-xs reject">Reject</button></td></tr>
+              <tr><td>B006</td><td>Lata Devi</td><td>94321 09876</td><td>Gruha Pravesh Pooja</td><td>30 May, 8:00 AM</td><td>₹3,001</td><td><span class="badge-status pending">Pending</span></td><td><button class="btn-xs approve">Approve</button> <button class="btn-xs reject">Reject</button></td></tr>
+              <tr><td>B007</td><td>Krishna Murthy</td><td>93210 98765</td><td>Navagraha Shanti</td><td>01 Jun, 7:00 AM</td><td>₹751</td><td><span class="badge-status completed">Completed</span></td><td><button class="btn-xs view">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DEVOTEES PAGE ── -->
+    <div class="page" id="page-devotees">
+      <div class="page-title">Devotee Management</div>
+      <p class="page-subtitle">View and manage all registered devotees</p>
+      <div class="panel">
+        <div style="display:flex;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+          <input class="form-input" style="max-width:280px;" type="text" placeholder="Search by name or phone…">
+          <select class="form-select" style="max-width:180px;"><option>All Cities</option><option>Mysuru</option><option>Bengaluru</option><option>Mangaluru</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>City</th><th>Joined</th><th>Bookings</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>D001</td><td>Ramesh Kumar</td><td>98765 43210</td><td>ramesh@email.com</td><td>Mysuru</td><td>24 May 2025</td><td>3</td><td><button class="btn-xs view">View</button></td></tr>
+              <tr><td>D002</td><td>Sunita Bai</td><td>99887 65432</td><td>—</td><td>Bengaluru</td><td>24 May 2025</td><td>1</td><td><button class="btn-xs view">View</button></td></tr>
+              <tr><td>D003</td><td>Mohan Rao</td><td>97654 32109</td><td>mohan@email.com</td><td>Hassan</td><td>23 May 2025</td><td>7</td><td><button class="btn-xs view">View</button></td></tr>
+              <tr><td>D004</td><td>Priyanka Nair</td><td>96543 21098</td><td>priya@email.com</td><td>Mangaluru</td><td>23 May 2025</td><td>2</td><td><button class="btn-xs view">View</button></td></tr>
+              <tr><td>D005</td><td>Vijay Shetty</td><td>95432 10987</td><td>—</td><td>Udupi</td><td>22 May 2025</td><td>4</td><td><button class="btn-xs view">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DONATIONS PAGE ── -->
+    <div class="page" id="page-donations">
+      <div class="page-title">Donation Records</div>
+      <p class="page-subtitle">Track all temple donations and generate receipts</p>
+      <div class="stats-grid" style="margin-bottom:1.5rem;">
+        <div class="stat-card gold"><div class="stat-icon">💰</div><div class="stat-label">Today</div><div class="stat-num">₹37K</div></div>
+        <div class="stat-card saffron"><div class="stat-icon">📅</div><div class="stat-label">This Month</div><div class="stat-num">₹1.8L</div></div>
+        <div class="stat-card green"><div class="stat-icon">📊</div><div class="stat-label">This Year</div><div class="stat-num">₹14.2L</div></div>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Devotee</th><th>Category</th><th>Amount</th><th>Mode</th><th>Date</th><th>Receipt</th></tr></thead>
+            <tbody>
+              <tr><td>DON001</td><td>Rajan Pillai</td><td>Anna Daan Fund</td><td>₹5,000</td><td>UPI</td><td>24 May 2025</td><td><button class="btn-xs view">Download</button></td></tr>
+              <tr><td>DON002</td><td>Meena Kumari</td><td>Temple Renovation</td><td>₹21,000</td><td>NEFT</td><td>24 May 2025</td><td><button class="btn-xs view">Download</button></td></tr>
+              <tr><td>DON003</td><td>Anil Desai</td><td>Navaratri Utsav</td><td>₹10,000</td><td>Cash</td><td>23 May 2025</td><td><button class="btn-xs view">Download</button></td></tr>
+              <tr><td>DON004</td><td>Anonymous</td><td>General Fund</td><td>₹1,001</td><td>UPI</td><td>23 May 2025</td><td><button class="btn-xs view">Download</button></td></tr>
+              <tr><td>DON005</td><td>Sudha Murthy</td><td>Education Trust</td><td>₹51,000</td><td>Cheque</td><td>22 May 2025</td><td><button class="btn-xs view">Download</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ANNOUNCEMENTS PAGE ── -->
+    <div class="page" id="page-announcements">
+      <div class="page-title">Announcements</div>
+      <p class="page-subtitle">Post and manage temple announcements visible on the main website</p>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-title">Post New Announcement</div>
+          <div class="form-group">
+            <label class="form-label">Title</label>
+            <input class="form-input" type="text" placeholder="Announcement title">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-select">
+              <option>Festival</option><option>Service</option><option>Charity</option><option>Notice</option><option>Urgent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-textarea" placeholder="Write the announcement here…" style="min-height:110px;"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Publish Date</label>
+            <input class="form-input" type="date">
+          </div>
+          <button class="btn-primary-sm">Post Announcement ✦</button>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Active Announcements</div>
+          <div class="donation-item"><div class="donation-left"><div class="donation-name">Guru Purnima Mahotsav</div><div class="donation-type">Festival • 12 July 2025</div></div><button class="btn-xs reject">Delete</button></div>
+          <div class="donation-item"><div class="donation-left"><div class="donation-name">Online Booking System Launched</div><div class="donation-type">Service • 05 June 2025</div></div><button class="btn-xs reject">Delete</button></div>
+          <div class="donation-item"><div class="donation-left"><div class="donation-name">Free Medical Camp</div><div class="donation-type">Charity • 01 June 2025</div></div><button class="btn-xs reject">Delete</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Placeholder pages -->
+    <div class="page" id="page-poojas">
+      <div class="page-title">Manage Poojas & Sevas</div>
+      <p class="page-subtitle">Add, edit, or remove pooja types and time slots</p>
+      <div class="panel" style="text-align:center;padding:4rem;"><div style="font-size:48px;margin-bottom:1rem;">🪔</div><div style="font-family:'Cinzel',serif;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(245,232,196,0.35);">Pooja Management Module — Coming Soon</div></div>
+    </div>
+    <div class="page" id="page-events">
+      <div class="page-title">Events & Festivals</div>
+      <p class="page-subtitle">Manage upcoming temple events and festivals</p>
+      <div class="panel" style="text-align:center;padding:4rem;"><div style="font-size:48px;margin-bottom:1rem;">🎉</div><div style="font-family:'Cinzel',serif;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(245,232,196,0.35);">Events Module — Coming Soon</div></div>
+    </div>
+    <div class="page" id="page-gallery">
+      <div class="page-title">Gallery</div>
+      <p class="page-subtitle">Upload and manage temple photos</p>
+      <div class="panel" style="text-align:center;padding:4rem;"><div style="font-size:48px;margin-bottom:1rem;">🖼️</div><div style="font-family:'Cinzel',serif;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(245,232,196,0.35);">Gallery Module — Coming Soon</div></div>
+    </div>
+    <div class="page" id="page-settings">
+      <div class="page-title">Settings</div>
+      <p class="page-subtitle">Temple profile, timings & system configuration</p>
+      <div class="panel" style="text-align:center;padding:4rem;"><div style="font-size:48px;margin-bottom:1rem;">⚙️</div><div style="font-family:'Cinzel',serif;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(245,232,196,0.35);">Settings Module — Coming Soon</div></div>
+    </div>
+    <div class="page" id="page-reports">
+      <div class="page-title">Reports</div>
+      <p class="page-subtitle">Generate and download financial & activity reports</p>
+      <div class="panel" style="text-align:center;padding:4rem;"><div style="font-size:48px;margin-bottom:1rem;">📈</div><div style="font-family:'Cinzel',serif;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(245,232,196,0.35);">Reports Module — Coming Soon</div></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  // ── Bootstrap ─────────────────────────────────────────────────────
+  Auth.requireAuth('admin').then(({ user, userData }) => {
+    // Set admin name in sidebar
+    const name = `${userData.firstName || 'Temple'} ${userData.lastName || 'Admin'}`.trim();
+    document.querySelector('.admin-name').textContent = name;
+    document.querySelector('.admin-avatar').textContent = name[0].toUpperCase();
+
+    // Set live date
+    document.getElementById('topbarDate').textContent =
+      new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+    // Load initial dashboard data
+    loadDashboardStats();
+  });
+
+  // ── Live Stats ────────────────────────────────────────────────
+  async function loadDashboardStats() {
+    try {
+      const [bookSnap, userSnap] = await Promise.all([
+        db.collection('bookings').get(),
+        db.collection('users').where('role', '==', 'devotee').get()
+      ]);
+
+      const bookings = bookSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const today    = new Date().toISOString().split('T')[0];
+
+      const todayCount   = bookings.filter(b => b.date === today).length;
+      const pendingCount = bookings.filter(b => b.status === 'Pending').length;
+      const devCount     = userSnap.size;
+
+      const statNums = document.querySelectorAll('#page-dashboard .stat-num');
+      if (statNums[0]) statNums[0].textContent = todayCount;
+      if (statNums[2]) statNums[2].textContent = devCount.toLocaleString();
+      if (statNums[3]) statNums[3].textContent = pendingCount;
+
+      // Update badge in sidebar
+      const badge = document.querySelector('.sidebar-nav .badge');
+      if (badge) badge.textContent = pendingCount;
+
+      // Populate recent bookings table on dashboard
+      const recentTbody = document.querySelector('#page-dashboard tbody');
+      if (recentTbody) {
+        const sorted = bookings.sort((a, b) => {
+          const ta = a.createdAt ? a.createdAt.toMillis() : 0;
+          const tb = b.createdAt ? b.createdAt.toMillis() : 0;
+          return tb - ta;
+        }).slice(0, 5);
+
+        recentTbody.innerHTML = sorted.map(b => `
+          <tr>
+            <td>${b.userName || 'Devotee'}</td>
+            <td>${b.poojaName || ''}</td>
+            <td>${b.date || ''}</td>
+            <td><span class="badge-status ${(b.status||'pending').toLowerCase()}">${b.status||'Pending'}</span></td>
+            <td>
+              <button class="btn-xs approve" onclick="updateStatus('${b.id}','Confirmed')">&#10003;</button>
+              <button class="btn-xs reject"  onclick="updateStatus('${b.id}','Cancelled')">&#10007;</button>
+            </td>
+          </tr>`).join('');
+      }
+    } catch(e) {
+      console.error('loadDashboardStats error:', e);
+    }
+  }
+
+  // ── All Bookings (Bookings page) ──────────────────────────────
+  async function renderAllBookings() {
+    const snap = await db.collection('bookings').get();
+    const bookings = snap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => {
+        const ta = a.createdAt ? a.createdAt.toMillis() : 0;
+        const tb = b.createdAt ? b.createdAt.toMillis() : 0;
+        return tb - ta;
+      });
+
+    const tbody = document.querySelector('#page-bookings tbody');
+    if (!tbody) return;
+
+    if (!bookings.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:2rem;font-style:italic;">No bookings found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = bookings.map(b => `
+      <tr>
+        <td>${b.id.slice(0,6).toUpperCase()}</td>
+        <td>${b.userName || 'Devotee'}</td>
+        <td>${b.userPhone || b.userEmail || ''}</td>
+        <td>${b.poojaName || ''}</td>
+        <td>${b.date || ''}, ${b.time || ''}</td>
+        <td>${b.price || ''}</td>
+        <td><span class="badge-status ${(b.status||'pending').toLowerCase()}">${b.status||'Pending'}</span></td>
+        <td>
+          <button class="btn-xs approve" onclick="updateStatus('${b.id}','Confirmed')">Approve</button>
+          <button class="btn-xs reject"  onclick="updateStatus('${b.id}','Cancelled')">Reject</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  // ── Update booking status in Firestore ────────────────────────
+  async function updateStatus(id, status) {
+    await db.collection('bookings').doc(id).update({ status });
+    renderAllBookings();
+    loadDashboardStats();
+  }
+
+  // ── Post Announcement ───────────────────────────────────────
+  async function postAnnouncement() {
+    const title    = document.querySelector('#page-announcements input[type="text"]').value.trim();
+    const category = document.querySelector('#page-announcements select').value;
+    const message  = document.querySelector('#page-announcements textarea').value.trim();
+    const date     = document.querySelector('#page-announcements input[type="date"]').value;
+    const btn      = document.querySelector('#page-announcements .btn-primary-sm');
+
+    if (!title || !message) { alert('Please enter a title and message.'); return; }
+
+    btn.textContent = 'Posting...';
+    btn.disabled = true;
+
+    await db.collection('announcements').add({
+      title, category, message,
+      publishDate: date || new Date().toISOString().split('T')[0],
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    btn.textContent = 'Post Announcement \u2726';
+    btn.disabled = false;
+
+    // Clear form
+    document.querySelector('#page-announcements input[type="text"]').value = '';
+    document.querySelector('#page-announcements textarea').value = '';
+    document.querySelector('#page-announcements input[type="date"]').value = '';
+
+    loadAnnouncements();
+  }
+
+  // ── Load Announcements ──────────────────────────────────────
+  async function loadAnnouncements() {
+    const snap = await db.collection('announcements').get();
+    const list = snap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => {
+        const ta = a.createdAt ? a.createdAt.toMillis() : 0;
+        const tb = b.createdAt ? b.createdAt.toMillis() : 0;
+        return tb - ta;
+      });
+
+    const container = document.querySelector('#page-announcements .panel:last-child');
+    if (!container) return;
+
+    const existingTitle = container.querySelector('.panel-title');
+    container.innerHTML = '';
+    if (existingTitle) container.appendChild(existingTitle);
+    else container.insertAdjacentHTML('afterbegin', '<div class="panel-title">Active Announcements</div>');
+
+    if (!list.length) {
+      container.insertAdjacentHTML('beforeend', '<p style="font-style:italic;color:rgba(245,232,196,0.4);font-size:14px;">No announcements yet.</p>');
+      return;
+    }
+
+    list.forEach(ann => {
+      container.insertAdjacentHTML('beforeend', `
+        <div class="donation-item" id="ann-${ann.id}">
+          <div class="donation-left">
+            <div class="donation-name">${ann.title}</div>
+            <div class="donation-type">${ann.category} • ${ann.publishDate || ''}</div>
+          </div>
+          <button class="btn-xs reject" onclick="deleteAnnouncement('${ann.id}')">Delete</button>
+        </div>`);
+    });
+  }
+
+  // ── Delete Announcement ───────────────────────────────────
+  async function deleteAnnouncement(id) {
+    if (!confirm('Delete this announcement?')) return;
+    await db.collection('announcements').doc(id).delete();
+    document.getElementById('ann-' + id)?.remove();
+  }
+
+  // ── Page Navigation ──────────────────────────────────────────
+  function showPage(name, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+    const pg = document.getElementById('page-' + name);
+    if (pg) pg.classList.add('active');
+    el.classList.add('active');
+    const titles = {
+      dashboard:'Dashboard', bookings:'Pooja Bookings', devotees:'Devotees',
+      donations:'Donations', poojas:'Manage Poojas', events:'Events',
+      announcements:'Announcements', gallery:'Gallery', settings:'Settings', reports:'Reports'
+    };
+    document.getElementById('topbarTitle').textContent = titles[name] || name;
+
+    if (name === 'bookings')     renderAllBookings();
+    if (name === 'announcements') loadAnnouncements();
+    if (name === 'dashboard')    loadDashboardStats();
+  }
+
+  // ── Wire Announcement Post Button ────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    const postBtn = document.querySelector('#page-announcements .btn-primary-sm');
+    if (postBtn) postBtn.addEventListener('click', postAnnouncement);
+  });
+
+  // ── Logout ─────────────────────────────────────────────────
+  document.querySelector('.btn-logout').addEventListener('click', (e) => {
+    e.preventDefault();
+    Auth.logout();
+  });
+</script>
+</body>
+</html>
